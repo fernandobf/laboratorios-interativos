@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demonstração de HTML, DOM e DevTools.">
+  <title>Laboratório DOM — HTML e DevTools</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font: 17px/1.5 system-ui, sans-serif; color: #233447; background: #f1f5f9; margin: 0; }
+    header, main, footer { max-width: 1000px; margin: auto; padding: 18px 24px; }
+    header { border-bottom: 1px solid #cbd5e1; }
+    h1 { margin: 0; font-size: 30px; } h2 { font-size: 21px; margin: 0 0 8px; }
+    section { background: white; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+    p { margin: 8px 0; } .hint { color: #526579; font-size: 14px; }
+    button { font: inherit; background: #e8f0fc; border: 1px solid #7895bb; border-radius: 5px; padding: 7px 12px; margin: 4px 4px 4px 0; cursor: pointer; }
+    button:hover { background: #d7e6fa; } button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    table { border-collapse: collapse; } th, td { padding: 6px 16px; border: 1px solid #aebaca; text-align: left; }
+    code { color: #1758a0; } .destaque { color: #9a3412; background: #ffedd5; font-weight: bold; padding: 8px; }
+    #apresentacao:hover { color: #1758a0; background: #e0efff; }
+    #apresentacao { border: 1px dashed #7895bb; padding: 10px; }
+    input { font: inherit; padding: 6px; max-width: 100%; } footer { font-size: 14px; color: #526579; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="titulo">Olá, mundo!</h1>
+    <p>Laboratório DOM — Código-fonte vs. representação em memória</p>
+  </header>
+  <main>
+    <section>
+      <h2>1. HTML interpretado pelo navegador</h2>
+      <p>O código-fonte desta tabela não contém <code>&lt;tbody&gt;</code>. Inspeciona a tabela nas DevTools.</p>
+      <!-- O tbody foi deliberadamente omitido para demonstrar o parser HTML. -->
+      <table id="tabela">
+        <tr><th scope="col">Nome</th><th scope="col">Curso</th></tr>
+        <tr><td>Ana</td><td>HTML</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>2. JavaScript: alterar o DOM</h2>
+      <p id="mensagem">Este texto foi escrito no HTML original.</p>
+      <button type="button" id="alterar">Alterar texto</button>
+      <button type="button" id="adicionar">Criar elemento</button>
+      <button type="button" id="remover">Remover último elemento criado</button>
+      <ul id="lista"><li>Elemento original</li></ul>
+      <p class="hint">Compara os elementos e o texto antes e depois de clicar, usando o painel Elements.</p>
+    </section>
+    <section>
+      <h2>3. CSS: apresentação vs. estrutura</h2>
+      <p id="apresentacao">Passa o rato sobre este texto: o CSS muda a apresentação, sem alterar a árvore DOM.</p>
+      <p id="estilo">Este elemento pode receber uma classe através de JavaScript.</p>
+      <button type="button" id="classe">Alternar classe destaque</button>
+      <p class="hint">Inspeciona o atributo class e o painel Styles. É o JavaScript que altera o atributo; o CSS aplica o estilo.</p>
+    </section>
+    <section>
+      <h2>4. Atributo HTML vs. propriedade DOM</h2>
+      <label for="nome">Nome:</label>
+      <input id="nome" type="text" value="Fernando">
+      <p>Atributo <code>value</code>: <output id="atributo">Fernando</output></p>
+      <p>Propriedade <code>value</code>: <output id="propriedade">Fernando</output></p>
+      <p class="hint">Escreve outro nome e observa a diferença entre o valor inicial e o valor atual.</p>
+    </section>
+    <button type="button" id="repor">Repor demonstração (recarregar página)</button>
+    <p id="estado" role="status" class="hint"></p>
+  </main>
+  <footer>Curso de Técnico de Programação Fullstack · Módulo 2 — HTML</footer>
+  <script>
+    // O JavaScript consulta e modifica os objetos do DOM.
+    const mensagem = document.getElementById('mensagem');
+    const lista = document.getElementById('lista');
+    const estado = document.getElementById('estado');
+    let contador = 0;
+    document.getElementById('alterar').addEventListener('click', () => {
+      mensagem.textContent = 'Este texto foi alterado pelo JavaScript!';
+      document.getElementById('titulo').textContent = 'Olá, DOM!';
+      estado.textContent = 'Texto alterado.';
+    });
+    document.getElementById('adicionar').addEventListener('click', () => {
+      const item = document.createElement('li');
+      item.textContent = 'Elemento criado dinamicamente ' + (++contador);
+      item.dataset.dinamico = 'true';
+      lista.appendChild(item);
+      estado.textContent = 'Novo nó adicionado à lista.';
+    });
+    document.getElementById('remover').addEventListener('click', () => {
+      const itens = lista.querySelectorAll('[data-dinamico]');
+      if (itens.length) { itens[itens.length - 1].remove(); estado.textContent = 'Nó dinâmico removido.'; }
+      else { estado.textContent = 'Não existem elementos dinâmicos para remover.'; }
+    });
+    document.getElementById('classe').addEventListener('click', () => {
+      const ativo = document.getElementById('estilo').classList.toggle('destaque');
+      estado.textContent = ativo ? 'Classe destaque adicionada.' : 'Classe destaque removida.';
+    });
+    const nome = document.getElementById('nome');
+    nome.addEventListener('input', () => {
+      document.getElementById('atributo').textContent = nome.getAttribute('value');
+      document.getElementById('propriedade').textContent = nome.value;
+    });
+    document.getElementById('repor').addEventListener('click', () => location.reload());
+  </script>
+</body>
+</html>
